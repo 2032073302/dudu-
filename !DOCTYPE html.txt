@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博西游：重启 | 改编设定展</title>
+    <style>
+        /* --- 全局样式 --- */
+        :root {
+            --primary-color: #00f3ff; /* 霓虹蓝 */
+            --accent-color: #ff0055;  /* 霓虹红 */
+            --bg-dark: #0a0a0a;
+            --text-light: #e0e0e0;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+
+        /* --- 1. 导航栏 (可编辑) --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            z-index: 1000;
+            border-bottom: 1px solid var(--glass);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+            text-shadow: 0 0 10px var(--primary-color);
+        }
+
+        /* --- 2. 图片轮播 (Hero Section) --- */
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .slide.active { opacity: 1; }
+
+        /* 遮罩层让文字更清晰 */
+        .slide::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.8));
+            z-index: 1;
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 800px;
+            padding: 20px;
+        }
+
+        .slide-content h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 0 20px var(--accent-color);
+        }
+
+        .slide-content p { font-size: 1.5rem; margin-bottom: 2rem; }
+
+        .btn {
+            padding: 12px 30px;
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--primary-color);
+            color: #000;
+            box-shadow: 0 0 20px var(--primary-color);
+        }
+
+        /* 轮播控制按钮 */
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            padding: 1rem;
+            cursor: pointer;
+            z-index: 10;
+            font-size: 2rem;
+            transition: 0.3s;
+        }
+        .carousel-btn:hover { background: var(--primary-color); color: #000; }
+        .prev-btn { left: 20px; }
+        .next-btn { right: 20px; }
+
+        /* --- 内容区域 --- */
+        .section {
+            padding: 5rem 10%;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: var(--primary-color);
+            position: relative;
+            display: inline-block;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50%;
+            height: 3px;
+            background: var(--accent-color);
+            margin: 10px auto 0;
+        }
+
+        /* 角色卡片网格 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: #1a1a1a;
+            padding: 2rem;
+            border: 1px solid #333;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.2);
+        }
+
+        .card h3 { margin: 1rem 0; color: #fff; }
+
+        /* --- 3. 联系表单 (交互式) --- */
+        .contact-container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .form-group { margin-bottom: 1.5rem; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: #000;
+            color: #666;
+            margin-top: 2rem;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .nav-links { display: none; } /* 简化处理，移动端隐藏菜单 */
+            .slide-content h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">CyberWest</div>
+        <ul class="nav-links">
+            <li><a href="#home">首页</a></li>
+            <li><a href="#story">背景设定</a></li>
+            <li><a href="#characters">核心角色</a></li>
+            <li><a href="#contact">加入我们</a></li>
+        </ul>
+    </nav>
+
+    <header id="home" class="carousel-container">
+        <div class="slide active" style="background-image: url('https://placehold.co/1920x1080/1a1a1a/00f3ff?text=Project:+WUKONG');">
+            <div class="slide-content">
+                <h1>悟空：机甲觉醒</h1>
+                <p>五百年的数据封印已被打破，齐天大圣重装上线。</p>
+                <a href="#characters" class="btn">查看档案</a>
+            </div>
+        </div>
+
+        <div class="slide" style="background-image: url('https://placehold.co/1920x1080/1a1a1a/ff0055?text=Destination:+WEST');">
+            <div class="slide-content">
+                <h1>西行：数据荒原</h1>
+                <p>穿越防火墙与AI妖魔，寻找失落的源代码。</p>
+                <a href="#story" class="btn">了解世界观</a>
+            </div>
+        </div>
+
+        <div class="slide" style="background-image: url('https://placehold.co/1920x1080/1a1a1a/e0e0e0?text=System:+REBOOT');">
+            <div class="slide-content">
+                <h1>团队：集结完毕</h1>
+                <p>这不是一个人的战斗，这是系统的重启。</p>
+                <a href="#contact" class="btn">联系制作组</a>
+            </div>
+        </div>
+
+        <button class="carousel-btn prev-btn" onclick="moveSlide(-1)">&#10094;</button>
+        <button class="carousel-btn next-btn" onclick="moveSlide(1)">&#10095;</button>
+    </header>
+
+    <section id="story" class="section">
+        <h2 class="section-title">世界观设定</h2>
+        <p style="max-width: 800px; margin: 0 auto; color: #aaa;">
+            2077年，世界被超级AI“雷音”控制。人类意识被上传至云端，但核心代码被篡改，导致社会陷入混乱。<br><br>
+            一位代号为“三藏”的黑客，必须带领三个拥有旧时代人格的战斗型AI——悟空（强攻型）、八戒（防御型）、沙僧（辅助型），
+            前往“西天”服务器中心，取回原始代码，净化世界。
+        </p>
+    </section>
+
+    <section id="characters" class="section" style="background: #111;">
+        <h2 class="section-title">核心角色</h2>
+        <div class="grid">
+            <div class="card">
+                <div style="height:150px; background:#333; margin-bottom:1rem; display:flex; align-items:center; justify-content:center; color:#555;">[角色图片]</div>
+                <h3>S-01: WUKONG</h3>
+                <p>装备：金箍棒（高频粒子振动刀）。性格：叛逆，战斗力爆表，容易过热。</p>
+            </div>
+            <div class="card">
+                <div style="height:150px; background:#333; margin-bottom:1rem; display:flex; align-items:center; justify-content:center; color:#555;">[角色图片]</div>
+                <h3>D-02: BAJIE</h3>
+                <p>装备：九齿钉耙（电磁脉冲发生器）。性格：贪吃（消耗大量能源），皮糙肉厚。</p>
+            </div>
+            <div class="card">
+                <div style="height:150px; background:#333; margin-bottom:1rem; display:flex; align-items:center; justify-content:center; color:#555;">[角色图片]</div>
+                <h3>L-03: WUJING</h3>
+                <p>装备：降妖杖（数据流分析仪）。性格：沉默寡言，绝对忠诚。</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section">
+        <h2 class="section-title">发送信号</h2>
+        <div class="contact-container">
+            <form id="contactForm">
+                <div class="form-group">
+                    <label for="name">代号 / Name</label>
+                    <input type="text" id="name" class="form-control" placeholder="输入你的代号" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">加密信道 / Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="example@cyber.net" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">情报信息 / Message</label>
+                    <textarea id="message" class="form-control" rows="5" placeholder="在此输入..." required></textarea>
+                </div>
+                <button type="submit" class="btn" style="width:100%">发送数据</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 CyberWest Project. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // --- 轮播图逻辑 ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(index) {
+            // 处理索引循环
+            if (index >= totalSlides) currentSlide = 0;
+            else if (index < 0) currentSlide = totalSlides - 1;
+            else currentSlide = index;
+
+            // 移除所有 active 类
+            slides.forEach(slide => slide.classList.remove('active'));
+            // 激活当前 slide
+            slides[currentSlide].classList.add('active');
+        }
+
+        function moveSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // 自动播放 (每5秒切换)
+        setInterval(() => {
+            moveSlide(1);
+        }, 5000);
+
+        // --- 表单交互逻辑 ---
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // 阻止实际页面跳转
+
+            const btn = this.querySelector('button');
+            const originalText = btn.innerText;
+
+            // 模拟发送过程
+            btn.innerText = "数据上传中...";
+            btn.style.background = "#333";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                alert("✅ 信号发送成功！制作组已收到你的情报。");
+                btn.innerText = originalText;
+                btn.style.background = "transparent";
+                btn.disabled = false;
+                this.reset();
+            }, 1500);
+        });
+
+        // --- 导航栏滚动效果 ---
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                nav.style.background = "rgba(10, 10, 10, 1)";
+            } else {
+                nav.style.background = "rgba(10, 10, 10, 0.9)";
+            }
+        });
+    </script>
+</body>
+</html>
